@@ -2,8 +2,9 @@ path: data/processed
 
 # 2. Image directories (relative to 'path' above)
 train: images/train  # training images (or path to a train.txt file listing image paths)
-test: images/test      # test images
+val: images/val      # val images
 
-# 3. Class Names mapping (zero-indexed: 0, 1, 2...)
+# Classes
+nc: 1                        # number of classes (just vehicle)
 names:
-  0: vehicle
+  0: vehicle                 # index 0 must map to vehicle

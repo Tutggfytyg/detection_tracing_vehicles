@@ -1,16 +1,19 @@
 #model
-model: yolo26s.pt
+model: yolo26n.pt
 
-# training
-epochs: 50 # later change
+# fine-tuning
+epochs: 10
 imgsz: 640
-batch: 2  # later change
+batch: 16
 device: 0
-workers: 2  # later change
+workers: 2
+amp: True
+freeze: 10
+resume: False
 
 # Optimization
-optimizer: auto
-patience: 15
+optimizer: MuSGD
+patience: 5
 
 # Output
 save: true
@@ -18,4 +21,4 @@ plots: true
 
 # Experiment
 project: runs/fine_tuning
-name: ua_detrac_yolo26s
+name: ua_detrac_yolo26n_fine_tuning

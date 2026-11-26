@@ -12,6 +12,8 @@ dependencies = [
     "opencv-python>=5.0.0.93",
     "pandas>=3.0.6",
     "pillow>=12.3.0",
+    "pyyaml>=6.0.3",
+    "ultralytics>=8.4.208",
 ]
 
 [tool.pytest.ini_options]
