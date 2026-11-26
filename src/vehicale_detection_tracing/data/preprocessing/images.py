@@ -29,5 +29,6 @@ class Images_Preprocessing:
                 file_path, "unziped-ua-detrac", "images"
             )
             new_img_file_path = self.change_path(new_img_file_path, "raw", "processed")
+            new_img_file_path = self.change_path(new_img_file_path, "test", "val")
             new_img_file_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(file_path, new_img_file_path)
