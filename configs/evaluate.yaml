@@ -1,0 +1,6 @@
+model: runs/detect/runs/fine_tuning/ua_detrac_yolo26n_fine_tuning-8/weights/best.pt # path to model
+
+split: val
+imgsz: 640
+batch: 4
+device: 0
