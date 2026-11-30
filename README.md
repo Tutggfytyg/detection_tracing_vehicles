@@ -3,25 +3,25 @@
 This automated incident detection system analyzes data from cameras to verify incidents that have happened.  
 If an emergency situation arises, it sends alerts for the call.  
 
-[Features](##Features)  
-[Demo](##Demo)  
-[how system works (example)](##how system works (example))  
-[Tech Stack](##Tech Stack)  
-[Installation](##Installation)  
-[About dataset](##About Dataset)  
+[Features](#Features)  
+[Demo](#Demo)  
+[how system works (example)](#how-system-works-example)  
+[Tech Stack](#Tech-Stack)  
+[Installation](#Installation)  
+[About dataset](#About-Dataset)  
 
-## Features
+## <a id="Features"></a>  
 Detecting crashes and stopped or slow-moving vehicles.  
 Detecting wrong-way drivers  
 Detecting sudden traffic queues and congestion shows alert incidences as they happen  
 
-## Demo  
+## <a id="Demo"></a>  
 coming soon...  
 
-## How System Works (example)  
+## <a id="How-System-Works-example"></a>  
 coming soon...  
 
-## Tech Stack  
+## <a id="Tech-Stack"></a>  
 
 Python 3.14,  
 uv — 0.12.5,  
@@ -33,7 +33,7 @@ Ultralytics - 8.4.208,
 pytest — 9.2.0,
 ruff — 0.16.8.
 
-## Installation  
+## <a id="Installation"></a>   
 1. execute in terminal or cmd - `git clone https://github.com/Tutggfytyg/detection_tracing_vehicles.git`  
 2. go to project root folder - `cd detection_tracing_vehicles`
 3. download all project dependency - `uv sync`
@@ -41,7 +41,7 @@ ruff — 0.16.8.
 5. for unarchiving dataset — `uv run python -m scripts.extract_dataset data/raw/ua-detrac data/raw/unziped-ua-detrac`  
 done.  
 
-## About Dataset  
+## <a id="About-Dataset"></a>  
 UA-DETRAC it is dataset for detection and multi-object tracking (MOT) of vehicles in real road conditions.  
 Main characteristics  
 • Volume: 100 video sequences (over 10 hours of video) from 24 locations (including overpasses in Beijing and Tianjin).  
