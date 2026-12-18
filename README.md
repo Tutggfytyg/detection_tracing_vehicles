@@ -38,12 +38,19 @@ pytest — 9.2.0,
 ruff — 0.16.8.
 
 <a id="installation"></a>
-## Installation  
+## Installation (full pipeline)  
+0. install uv - https://docs.astral.sh/uv/getting-started/installation/#__tabbed_1_1  and git - https://git-scm.com/install/  
 1. execute in terminal or cmd - `git clone https://github.com/Tutggfytyg/detection_tracing_vehicles.git`  
 2. go to project root folder - `cd detection_tracing_vehicles`
 3. download all project dependency - `uv sync`
 4. execute next command for load archived dataset — `uv run python -m src.vehicale_detection_tracing.data.load`
-5. for unarchiving dataset — `uv run python -m scripts.extract_dataset data/raw/ua-detrac data/raw/unziped-ua-detrac`  
+5. for unarchiving train split on linux/macos — `uv run python -m scripts.extract_dataset data/raw/ua-detrac/ua_detrac_training_set.zip data/raw/unziped-ua-detrac/train`  and test split - `uv run python -m scripts.extract_dataset data/raw/ua-detrac/ua_detrac_test_set.zip data/raw/unziped-ua-detrac/test`   for for unarchiving train split on windows - `uv run python -m scripts.extract_dataset data\raw\ua-detrac\ua_detrac_training_set.zip data\raw\unziped-ua-detrac\train` and test split `uv run python -m scripts.extract_dataset data\raw\ua-detrac\ua_detrac_test_set.zip data\raw\unziped-ua-detrac\test`  
+6. for executing validation run - `uv run python -m src.vehicale_detection_tracing.data.validate_dataset`  
+7. for executing eda run - `uv run python -m src.vehicale_detection_tracing.data.eda_dataset`  
+8. for executing preprocessing run - `uv run python -m src.vehicale_detection_tracing.data.preprocess_dataset`  
+9. for executeing unit tests run - `uv run python -m pytest -m unit -v`  
+10. for executing fine-tuning run - `uv run python -m src.vehicale_detection_tracing.training.fine_tuning`  
+11. for executing evaluating run - `uv run python -m src.vehicale_detection_tracing.training.evaluate`  
 done.  
 
 <a id="about-dataset"></a>
