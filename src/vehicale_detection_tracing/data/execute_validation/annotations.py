@@ -9,126 +9,113 @@ from src.vehicale_detection_tracing.data.execute_validation.pattern import (
 
 
 class Execute_Annotations_Validation(Annotation_validation, Validation_Template):
-    def __init__(
-        self, train_path: Path, test_path: Path, annotation_formats: list[str]
-    ) -> None:
-        self.train_path = train_path
-        self.test_path = test_path
+    def __init__(self, splits, annotation_formats: list[str]) -> None:
         super().__init__()
-        self.train_total = self.total_num_of_annotations(
-            self.train_path, annotation_formats
-        )
-        self.test_total = self.total_num_of_annotations(
-            self.test_path, annotation_formats
-        )
+        for split_name, split_dir in splits.items():
+            self.total_in_splits[split_name] = self.total_num_of_annotations(
+                split_dir, annotation_formats
+            )
 
     def execute_annotation_readableness_validation(
-        self, train_path: Path, test_path: Path, annotation_formats: list[str]
-    ) -> tuple[list[str], list[str], int, int] | bool:
-        train_set_res = self.annotation_readableness_validation(
-            train_path, annotation_formats
-        )
-        test_set_res = self.annotation_readableness_validation(
-            test_path, annotation_formats
+        self, splits, annotation_formats: list[str]
+    ):
+        splits_res = self.executig_template(
+            splits,
+            self.annotation_readableness_validation,
+            annotation_formats=annotation_formats,
         )
         error_msg = "unreadable annotation"
-        return self.checking_validationing(train_set_res, test_set_res, error_msg)
+        return self.checking_validationing(splits_res, error_msg)
 
     def logging_execute_annotation_readableness_validation_res(
-        self, train_path: Path, test_path: Path, annotation_formats: list[str]
+        self, splits, annotation_formats: list[str]
     ) -> None:
         val_res = self.execute_annotation_readableness_validation(
-            train_path, test_path, annotation_formats
+            splits, annotation_formats
         )
         val_type = "annotation readableness"
         self.logging_blank(val_res, val_type)
 
     def execute_annotation_schema_misisng_column_validation(
         self,
-        train_path: Path,
-        test_path: Path,
+        splits,
         annotation_formats: list[str],
         expected_columns: set[str],
-    ) -> tuple[list[str], list[str], int, int] | bool:
-        train_set_res = self.annotation_schema_misisng_column_validation(
-            train_path, annotation_formats, expected_columns
-        )
-        test_set_res = self.annotation_schema_misisng_column_validation(
-            test_path, annotation_formats, expected_columns
+    ):
+        splits_res = self.executig_template(
+            splits,
+            self.annotation_schema_misisng_column_validation,
+            annotation_formats=annotation_formats,
+            expected_columns=expected_columns,
         )
         error_msg = "missing annotation column"
-        return self.checking_validationing(train_set_res, test_set_res, error_msg)
+        return self.checking_validationing(splits_res, error_msg)
 
     def logging_execute_annotation_schema_misisng_column_validation_res(
         self,
-        train_path: Path,
-        test_path: Path,
+        splits,
         annotation_formats: list[str],
         expected_columns: set[str],
     ) -> None:
         val_res = self.execute_annotation_schema_misisng_column_validation(
-            train_path, test_path, annotation_formats, expected_columns
+            splits, annotation_formats, expected_columns
         )
         val_type = "annotation columns missing"
         self.logging_blank(val_res, val_type)
 
     def execute_annotation_schema_unexpected_column_validation(
         self,
-        train_path: Path,
-        test_path: Path,
+        splits,
         annotation_formats: list[str],
         expected_columns: set[str],
-    ) -> tuple[list[str], list[str], int, int] | bool:
-        train_set_res = self.annotation_schema_unexpected_column_validation(
-            train_path, annotation_formats, expected_columns
-        )
-        test_set_res = self.annotation_schema_unexpected_column_validation(
-            test_path, annotation_formats, expected_columns
+    ):
+        splits_res = self.executig_template(
+            splits,
+            self.annotation_schema_unexpected_column_validation,
+            annotation_formats=annotation_formats,
+            expected_columns=expected_columns,
         )
         error_msg = "unexpected annotation column"
-        return self.checking_validationing(train_set_res, test_set_res, error_msg)
+        return self.checking_validationing(splits_res, error_msg)
 
     def logging_execute_annotation_schema_unexpected_column_validation_res(
         self,
-        train_path: Path,
-        test_path: Path,
+        splits,
         annotation_formats: list[str],
         expected_columns: set[str],
     ) -> None:
         val_res = self.execute_annotation_schema_unexpected_column_validation(
-            train_path, test_path, annotation_formats, expected_columns
+            splits, annotation_formats, expected_columns
         )
         val_type = "unexpected annotation columns"
         self.logging_blank(val_res, val_type)
 
     def execute_image_to_annotation_correspondence_validation(
         self,
-        train_path: Path,
-        test_path: Path,
+        splits,
         annotation_formats: list[str],
         column_name,
         supported_images_extentions: list[str],
-    ) -> tuple[list[str], list[str], int, int] | bool:
-        train_set_res = self.image_to_annotation_correspondence_validation(
-            train_path, annotation_formats, column_name, supported_images_extentions
-        )
-        test_set_res = self.image_to_annotation_correspondence_validation(
-            test_path, annotation_formats, column_name, supported_images_extentions
+    ):
+        splits_res = self.executig_template(
+            splits,
+            self.image_to_annotation_correspondence_validation,
+            annotation_formats=annotation_formats,
+            target_column_name=column_name,
+            supported_images_extentions=supported_images_extentions,
         )
         error_msg = "not correspondence annotation"
-        return self.checking_validationing(train_set_res, test_set_res, error_msg)
+        return self.checking_validationing(splits_res, error_msg)
 
     def logging_execute_image_to_annotation_correspondence_validation_res(
         self,
-        train_path: Path,
-        test_path: Path,
+        splits,
         annotation_formats: list[str],
         column_name: str,
         supported_images_extentions: list[str],
     ) -> None:
         val_res = self.execute_image_to_annotation_correspondence_validation(
-            train_path,
-            test_path,
+            splits,
             annotation_formats,
             column_name,
             supported_images_extentions,
@@ -137,53 +124,55 @@ class Execute_Annotations_Validation(Annotation_validation, Validation_Template)
         self.logging_blank(val_res, val_type)
 
     def execute_annotataion_bbox_validation(
-        self, train_path: Path, test_path: Path, annotation_formats: list[str]
-    ) -> tuple[list[str], list[str], int, int] | bool:
-        train_set_res = self.annotataion_bbox_validation(train_path, annotation_formats)
-        test_set_res = self.annotataion_bbox_validation(test_path, annotation_formats)
+        self, splits, annotation_formats: list[str]
+    ):
+        splits_res = self.executig_template(
+            splits,
+            self.annotataion_bbox_validation,
+            annotation_formats=annotation_formats,
+        )
+
         error_msg = "invalid bounding box"
-        return self.checking_validationing(train_set_res, test_set_res, error_msg)
+        return self.checking_validationing(splits_res, error_msg)
 
     def logging_execute_annotataion_bbox_validation_res(
-        self, train_path: Path, test_path: Path, annotation_formats: list[str]
+        self, splits, annotation_formats: list[str]
     ) -> None:
-        val_res = self.execute_annotataion_bbox_validation(
-            train_path, test_path, annotation_formats
-        )
+        val_res = self.execute_annotataion_bbox_validation(splits, annotation_formats)
         val_type = "annotation bounding boxs"
         self.logging_blank(val_res, val_type)
 
     def execute_annotation_classses_validation(
         self,
-        train_path: Path,
-        test_path: Path,
+        splits,
         annotation_formats: list[str],
         expected_classes: list[str],
-    ) -> tuple[list[str], list[str], int, int] | bool:
-        train_set_res = self.annotation_classses_validation(
-            train_path, annotation_formats, expected_classes
+    ):
+        splits_res = self.executig_template(
+            splits,
+            self.annotation_classses_validation,
+            annotation_formats=annotation_formats,
+            expected_classes=expected_classes,
         )
-        test_set_res = self.annotation_classses_validation(
-            test_path, annotation_formats, expected_classes
-        )
+
         error_msg = "invalid annotaion classes"
-        return self.checking_validationing(train_set_res, test_set_res, error_msg)
+        return self.checking_validationing(splits_res, error_msg)
 
     def logging_execute_annotation_classses_validation_res(
         self,
-        train_path: Path,
-        test_path: Path,
+        splits,
         annotation_formats: list[str],
         expected_classes: list[str],
     ) -> None:
         val_res = self.execute_annotation_classses_validation(
-            train_path, test_path, annotation_formats, expected_classes
+            splits, annotation_formats, expected_classes
         )
         val_type = "annotation classes"
         self.logging_blank(val_res, val_type)
 
 
 if __name__ == "__main__":
+    splits = {"train": train_set_path, "test": test_set_path}
     expected_classes = ["vehicle", "ignored"]
     annotation_formats = [".csv"]
     supported_img_ext = [".jpg"]
@@ -200,28 +189,25 @@ if __name__ == "__main__":
         "confidence",
         "target_id",
     }
-    annot_val = Execute_Annotations_Validation(
-        train_set_path, test_set_path, annotation_formats
-    )
+    annot_val = Execute_Annotations_Validation(splits, annotation_formats)
     annot_val.logging_execute_annotation_readableness_validation_res(
-        train_set_path, test_set_path, annotation_formats
+        splits, annotation_formats
     )
     annot_val.logging_execute_annotation_schema_misisng_column_validation_res(
-        train_set_path, test_set_path, annotation_formats, expected_columns
+        splits, annotation_formats, expected_columns
     )
     annot_val.logging_execute_annotation_schema_unexpected_column_validation_res(
-        train_set_path, test_set_path, annotation_formats, expected_columns
+        splits, annotation_formats, expected_columns
     )
     annot_val.logging_execute_image_to_annotation_correspondence_validation_res(
-        train_set_path,
-        test_set_path,
+        splits,
         annotation_formats,
         column_name,
         supported_img_ext,
     )
     annot_val.logging_execute_annotataion_bbox_validation_res(
-        train_set_path, test_set_path, annotation_formats
+        splits, annotation_formats
     )
     annot_val.logging_execute_annotation_classses_validation_res(
-        train_set_path, test_set_path, annotation_formats, expected_classes
+        splits, annotation_formats, expected_classes
     )
