@@ -1,41 +1,41 @@
 from src.logger import logger
+from pathlib import Path
+import numpy as np
 
 
 class Validation_Template:
     def __init__(self) -> None:
-        self.train_total: int = 0
-        self.test_total: int = 0
+        self.total_in_splits = dict()
 
-    # get parameters in types of validation logic funtions and can returns different types according to waht type of data need to return accornding
-    # to validation logic in src/vehicale_detection_tracing/data/validation/images.py
-    def checking_validationing(self, train_set_res, test_set_res, error_msg: str):
-        errors_train = []
-        errors_test = []
+    def executig_template(self, splits: dict[str, Path], method_to_execute, **kwargs):
+        results = dict()
+        for split_name, split_dir in splits.items():
+            results[split_name] = method_to_execute(split_dir, **kwargs)
 
-        train_valid = True
-        test_valid = True
+        return results
 
-        if isinstance(train_set_res, list):
-            train_valid = False
-            errors_train.extend([[error_msg, train_set_res]])
+    def checking_validationing(self, splits_results, error_msg: str):
+        errors_in_splits = dict()
 
-        if isinstance(test_set_res, list):
-            test_valid = False
-            errors_test.extend([[error_msg, test_set_res]])
+        is_valid_in_splits = dict()
 
-        length_of_train_failed = len(errors_train)
-        length_of_test_failed = len(errors_test)
+        for split_name, split_res in splits_results.items():
+            if isinstance(split_res, list):
+                is_valid_in_splits[split_name] = False
+                errors_in_splits[split_name] = [error_msg, split_res]
 
-        if not train_valid or not test_valid:
+        length_of_failed_in_splits = dict()
+        for split_name, split_errors in errors_in_splits.items():
+            length_of_failed_in_splits[split_name] = len(split_errors)
+
+        if all(is_valid_in_splits):
+            return True
+        else:
             val_res = (
-                errors_train,
-                errors_test,
-                length_of_train_failed,
-                length_of_test_failed,
+                errors_in_splits,
+                length_of_failed_in_splits,
             )
             return val_res
-        else:
-            return True
 
     def logging_blank(self, val_result, type_of_validation: str):
 
@@ -44,16 +44,27 @@ class Validation_Template:
 
         if isinstance(val_result, tuple):
             logger.error("%s validation failled:", type_of_validation)
-            failed_train, failed_test, num_failed_train, num_failed_test = val_result
-            percent_failed_train = num_failed_train / self.train_total * 100
-            percent_failed_test = num_failed_test / self.test_total * 100
-            if percent_failed_train == 0.0:
-                logger.info("train split %s successeful", type_of_validation)
-            else:
-                logger.error("Train failed: %s percent", percent_failed_train)
-                logger.error("%s train failed in: %s", type_of_validation, failed_train)
-            if percent_failed_test == 0.0:
-                logger.info("test split %s successeful", type_of_validation)
-            else:
-                logger.error("Test failed: %s percent", percent_failed_test)
-                logger.error("%s test failed in: %s", type_of_validation, failed_test)
+            errors_in_splits, length_of_failed_in_splits = val_result
+            percent_failed_in_splits = dict()
+            for split_name, number_of_failed in length_of_failed_in_splits.items():
+                percent_failed_in_splits[split_name] = (
+                    number_of_failed / self.total_in_splits[split_name] * 100
+                )
+
+            for split_name, persent_of_failed in percent_failed_in_splits.items():
+                if persent_of_failed == 0.0:
+                    logger.info(
+                        "%s split %s successeful", split_name, type_of_validation
+                    )
+                else:
+                    logger.error(
+                        "%s failed: %s percents", split_name, persent_of_failed
+                    )
+
+            for split_name, error_in_split in errors_in_splits.items():
+                logger.error(
+                    "%s %s failed in: %s",
+                    type_of_validation,
+                    split_name,
+                    error_in_split,
+                )
