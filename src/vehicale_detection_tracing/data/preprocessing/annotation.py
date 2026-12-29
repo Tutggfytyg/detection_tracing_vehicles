@@ -167,9 +167,10 @@ class Annotation_Preprocessing:
                 new_annot_file_path = self.change_path(
                     new_annot_file_path, "raw", "processed"
                 )
-                new_annot_file_path = self.change_path(
-                    new_annot_file_path, "test", "val"
-                )
+                if "test" in new_annot_file_path.parts:
+                    new_annot_file_path = self.change_path(
+                        new_annot_file_path, "test", "val"
+                    )
                 img_filename_with_right_ext = Path(
                     Path(img_filename).stem + target_annot_file_extention
                 )
