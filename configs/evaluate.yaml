@@ -1,4 +1,4 @@
-model: runs/detect/runs/fine_tuning/ua_detrac_yolo26n_fine_tuning-8/weights/best.pt # path to model
+model: runs/detect/runs/fine_tuning/ua_detrac_yolo26n_fine_tuning-8/weights/best_yolo26n_ft_ua_detrac_v1.pt # path to model file
 
 split: val
 imgsz: 640

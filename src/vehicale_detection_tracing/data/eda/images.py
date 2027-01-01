@@ -68,12 +68,23 @@ class Images_EDA:
 
         return channels_distr
 
-    def culculate_luminance(self, pixels: np.float32):
-        return (
-            0.2126 * pixels[:, :, 0]  # red
-            + 0.7152 * pixels[:, :, 1]  # green
-            + 0.0722 * pixels[:, :, 2]  # blue
-        )
+
+
+    # Precomputed once: sRGB value (0-255) -> linear light
+    _x = np.arange(256) / 255.0
+    _LINEAR = np.where(_x <= 0.04045, _x / 12.92, ((_x + 0.055) / 1.055) ** 2.4)
+    _WEIGHTS = np.array([0.2126, 0.7152, 0.0722])
+
+    def culculate_luminance(self, img_rgb):
+
+        # Histogram is computed in C by Pillow: 768 counts (256 per channel)
+        hist = np.array(img_rgb.histogram(), dtype=np.float64).reshape(3, 256)
+        pixel_count = hist[0].sum()
+
+        mean_linear = (hist * self._LINEAR).sum(axis=1) / pixel_count   # per-channel mean
+        return (mean_linear @ self._WEIGHTS)
+
+
 
     def count_brightness_distribution(
         self, data_path: Path, supported_ext: list[str]
@@ -84,11 +95,10 @@ class Images_EDA:
             with Image.open(image_path) as image:
                 if image.mode != "RGB":
                     image = image.convert("RGB")
-                pixels = np.asarray(image, dtype=np.float32)
 
-                luminance = self.culculate_luminance(pixels)
+                luminance = self.culculate_luminance(image)
 
-            brightness = round(float(luminance.mean()))
+            brightness = round(float(luminance.mean()), 4)
             distribution[brightness] += 1
 
         return distribution
@@ -100,12 +110,9 @@ class Images_EDA:
 
         for image_path in self.get_images_paths(data_path, supported_ext):
             with Image.open(image_path) as image:
-                if image.mode != "RGB":
-                    image = image.convert("RGB")
-                pixels = np.asarray(image, dtype=np.float32)
+                gray = np.asarray(image.convert("L"), dtype=np.float64) / 255.0
 
-            luminance = self.culculate_luminance(pixels)
-            contrast = round(float(luminance.std()))
+            contrast = round(float(gray.std()), 4)
             distribution[contrast] += 1
 
         return distribution

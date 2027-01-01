@@ -1,0 +1,6 @@
+
+
+format: onnx
+quantize: 8 # into which INT quantinize model (expmple 16, 8, 4)
+device: cpu
+fraction: 0.01 # 1.0 means all saplit for quantinization
