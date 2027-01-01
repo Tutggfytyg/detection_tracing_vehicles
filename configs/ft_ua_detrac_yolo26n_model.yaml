@@ -1,0 +1,2 @@
+model:
+  path: models/yolo26n_ft/best_yolo26n_ft_ua_detrac_v1.pt # model path
